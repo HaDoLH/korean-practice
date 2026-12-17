@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>韓文發音練習工具</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&family=Noto+Sans+KR:wght@300;400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0e14;
+    --surface: #17171f;
+    --surface2: #1f1f2a;
+    --border: rgba(255,255,255,0.08);
+    --accent: #7B9FE0;
+    --accent2: #C084FC;
+    --text: #e8e8f0;
+    --muted: rgba(255,255,255,0.4);
+    --card-hover: rgba(123,159,224,0.08);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    padding: 32px 24px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .header-title { font-size: 22px; font-weight: 500; letter-spacing: 1px; }
+  .header-sub { color: var(--muted); font-size: 12px; margin-top: 4px; letter-spacing: 0.5px; }
+  .header-badge {
+    background: rgba(123,159,224,0.12);
+    border: 1px solid rgba(123,159,224,0.3);
+    color: var(--accent);
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+  }
+
+  /* ── Free Input ── */
+  .free-input-section {
+    margin: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .input-row {
+    display: flex;
+    gap: 10px;
+  }
+  .free-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-size: 18px;
+    font-family: 'Noto Sans KR', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .free-input:focus { border-color: var(--accent); }
+  .free-input::placeholder { color: var(--muted); font-size: 14px; }
+  .speak-btn {
+    background: var(--accent);
+    border: none;
+    border-radius: 10px;
+    padding: 12px 20px;
+    color: #fff;
+    font-size: 20px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .speak-btn:hover { opacity: 0.85; }
+  .speak-btn:active { transform: scale(0.96); }
+  .speed-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .speed-label { font-size: 12px; color: var(--muted); }
+  .speed-slider {
+    -webkit-appearance: none;
+    width: 120px;
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    outline: none;
+  }
+  .speed-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px; height: 14px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .speed-val { font-size: 12px; color: var(--accent); width: 28px; }
+
+  /* ── Chapter Filter ── */
+  .filter-section {
+    padding: 0 24px 16px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    color: var(--muted);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn.active {
+    background: rgba(123,159,224,0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ── Chapters ── */
+  .chapters {
+    padding: 0 24px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .chapter-block { display: none; }
+  .chapter-block.visible { display: block; }
+
+  .chapter-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .chapter-num {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .chapter-name {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .chapter-count {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* ── Word Grid ── */
+  .word-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 8px;
+  }
+  .word-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 12px;
+    cursor: pointer;
+    transition: all 0.18s;
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+  }
+  .word-card:hover {
+    background: var(--card-hover);
+    border-color: rgba(123,159,224,0.3);
+    transform: translateY(-1px);
+  }
+  .word-card.playing {
+    background: rgba(123,159,224,0.15);
+    border-color: var(--accent);
+  }
+  .word-card.playing::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    animation: progress 1.2s linear;
+  }
+  @keyframes progress {
+    from { width: 0; }
+    to { width: 100%; }
+  }
+  .word-ko {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 20px;
+    color: #fff;
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+  .word-pron {
+    font-size: 11px;
+    color: var(--accent);
+    margin-bottom: 3px;
+    font-family: monospace;
+  }
+  .word-zh {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .word-icon {
+    position: absolute;
+    top: 10px; right: 10px;
+    font-size: 13px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .word-card:hover .word-icon { opacity: 0.6; }
+  .word-card.playing .word-icon { opacity: 1; }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-size: 13px;
+    color: var(--text);
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ── No voice warning ── */
+  .no-voice {
+    background: rgba(255,180,0,0.08);
+    border: 1px solid rgba(255,180,0,0.2);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 12px;
+    color: rgba(255,200,80,0.8);
+    margin: 0 24px 16px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="header-title">🇰🇷 韓文發音練習</div>
+    <div class="header-sub">點擊單字即可朗讀 · 依章節分類</div>
+  </div>
+  <div class="header-badge">ko-KR TTS</div>
+</header>
+
+<!-- Free Input -->
+<div class="free-input-section">
+  <div class="section-label">自由輸入</div>
+  <div class="input-row">
+    <input class="free-input" id="freeInput" type="text" placeholder="輸入任意韓文，例如：안녕하세요" />
+    <button class="speak-btn" onclick="speakFree()">🔊</button>
+  </div>
+  <div class="speed-row">
+    <span class="speed-label">語速</span>
+    <input class="speed-slider" id="speedSlider" type="range" min="0.5" max="1.5" step="0.1" value="0.8">
+    <span class="speed-val" id="speedVal">0.8</span>
+  </div>
+</div>
+
+<div class="no-voice" id="noVoice">
+  ⚠️ 未偵測到韓文語音包（ko-KR）。請確認裝置已安裝韓文 TTS，或嘗試重新整理頁面。
+</div>
+
+<!-- Chapter Filter -->
+<div class="filter-section" id="filterSection"></div>
+
+<!-- Chapters -->
+<div class="chapters" id="chaptersContainer"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Data ───────────────────────────────────────────────────────────────
+const chapters = [
+  {
+    id: "ch4",
+    name: "第四章 終聲",
+    rec: "Rec018～019",
+    words: [
+      { ko: "이름", pron: "[이름]", zh: "名字" },
+      { ko: "시간", pron: "[시간]", zh: "時間" },
+      { ko: "아들", pron: "[아들]", zh: "兒子" },
+      { ko: "음식", pron: "[음식]", zh: "食物" },
+      { ko: "주의", pron: "[주이]", zh: "注意" },
+      { ko: "아주머니", pron: "[아주머니]", zh: "大嬸" },
+      { ko: "남산", pron: "[남산]", zh: "南山" },
+      { ko: "도장", pron: "[도장]", zh: "印章" },
+      { ko: "거울", pron: "[거울]", zh: "鏡子" },
+      { ko: "한글", pron: "[한글]", zh: "韓文字" },
+      { ko: "밀가루", pron: "[밀가루]", zh: "麵粉" },
+      { ko: "바람", pron: "[바람]", zh: "風" },
+      { ko: "미국", pron: "[미국]", zh: "美國" },
+      { ko: "사진", pron: "[사진]", zh: "照片" },
+      { ko: "장소", pron: "[장소]", zh: "場所" },
+      { ko: "다섯", pron: "[다섣]", zh: "五" },
+      { ko: "가방", pron: "[가방]", zh: "包包" },
+      { ko: "주말", pron: "[주말]", zh: "週末" },
+      { ko: "버스", pron: "[버스]", zh: "巴士" },
+      { ko: "전문", pron: "[전문]", zh: "專門" },
+      { ko: "정말", pron: "[정말]", zh: "真的" },
+      { ko: "방문", pron: "[방문]", zh: "訪問" },
+      { ko: "전기", pron: "[전기]", zh: "電氣" },
+      { ko: "성공", pron: "[성공]", zh: "成功" },
+      { ko: "선물", pron: "[선물]", zh: "禮物" },
+    ]
+  },
+  {
+    id: "ch5",
+    name: "第五章 ㅑㅕㅛㅠ",
+    rec: "Rec021～025",
+    words: [
+      { ko: "테니스", pron: "[테니스]", zh: "網球" },
+      { ko: "야구", pron: "[야구]", zh: "棒球" },
+      { ko: "수영", pron: "[수영]", zh: "游泳" },
+      { ko: "태권도", pron: "[태권도]", zh: "跆拳道" },
+      { ko: "요가", pron: "[요가]", zh: "瑜伽" },
+      { ko: "스키", pron: "[스키]", zh: "滑雪" },
+      { ko: "축구", pron: "[축구]", zh: "足球" },
+      { ko: "요리", pron: "[요리]", zh: "料理" },
+      { ko: "여가", pron: "[여가]", zh: "餘暇" },
+      { ko: "여름", pron: "[여름]", zh: "夏天" },
+      { ko: "서양인", pron: "[서양인]", zh: "西方人" },
+      { ko: "안경", pron: "[안경]", zh: "眼鏡" },
+      { ko: "자유", pron: "[자유]", zh: "自由" },
+      { ko: "소유", pron: "[소유]", zh: "擁有" },
+      { ko: "명동", pron: "[명동]", zh: "明洞區" },
+      { ko: "봄", pron: "[봄]", zh: "春天" },
+      { ko: "가을", pron: "[가을]", zh: "秋天" },
+      { ko: "겨울", pron: "[겨울]", zh: "冬天" },
+      { ko: "용기", pron: "[용기]", zh: "勇氣" },
+      { ko: "수료", pron: "[수료]", zh: "修業費" },
+      { ko: "얼음", pron: "[얼음]", zh: "冰" },
+      { ko: "무료", pron: "[무료]", zh: "免費" },
+      { ko: "기념", pron: "[기념]", zh: "紀念" },
+      { ko: "학교", pron: "[학꾜]", zh: "學校（硬音化）" },
+      { ko: "공연", pron: "[공연]", zh: "公演" },
+      { ko: "현금", pron: "[현금]", zh: "現金" },
+      { ko: "노력", pron: "[노력]", zh: "努力" },
+      { ko: "목욕", pron: "[모굑]", zh: "洗澡（連音）" },
+      { ko: "금연", pron: "[그면]", zh: "禁菸（鼻音化）" },
+    ]
+  },
+  {
+    id: "ch6",
+    name: "第六章 ㅔㅖㅐㅒ",
+    rec: "Rec026～030",
+    words: [
+      { ko: "새우", pron: "[새우]", zh: "蝦" },
+      { ko: "게", pron: "[게]", zh: "螃蟹" },
+      { ko: "조개", pron: "[조개]", zh: "蛤蜊" },
+      { ko: "계란", pron: "[계란]", zh: "雞蛋" },
+      { ko: "버섯", pron: "[버섣]", zh: "蘑菇" },
+      { ko: "호박", pron: "[호박]", zh: "南瓜" },
+      { ko: "예약", pron: "[예약]", zh: "預約" },
+      { ko: "문제", pron: "[문제]", zh: "問題" },
+      { ko: "남동생", pron: "[남동생]", zh: "弟弟" },
+      { ko: "냉장고", pron: "[냉장고]", zh: "冰箱" },
+      { ko: "내일", pron: "[내일]", zh: "明天" },
+      { ko: "가게", pron: "[가게]", zh: "商店" },
+      { ko: "인생", pron: "[인생]", zh: "人生" },
+      { ko: "제주도", pron: "[제주도]", zh: "濟州島" },
+      { ko: "무지개", pron: "[무지개]", zh: "彩虹" },
+      { ko: "면세점", pron: "[면세점]", zh: "免稅店" },
+      { ko: "선생님", pron: "[선생님]", zh: "老師" },
+      { ko: "시계", pron: "[시계]", zh: "時鐘" },
+      { ko: "애기", pron: "[애기]", zh: "寶寶" },
+      { ko: "계단", pron: "[계단]", zh: "樓梯" },
+      { ko: "안내", pron: "[안내]", zh: "指引" },
+      { ko: "어제", pron: "[어제]", zh: "昨天" },
+      { ko: "예술", pron: "[예술]", zh: "藝術" },
+      { ko: "재미", pron: "[재미]", zh: "樂趣" },
+      { ko: "노래", pron: "[노래]", zh: "歌" },
+      { ko: "맥주", pron: "[맥쭈]", zh: "啤酒（硬音化）" },
+      { ko: "베개", pron: "[베개]", zh: "枕頭" },
+      { ko: "냄새", pron: "[냄새]", zh: "氣味" },
+      { ko: "벌레", pron: "[벌레]", zh: "蟲" },
+      { ko: "비행기", pron: "[비행기]", zh: "飛機" },
+      { ko: "세로", pron: "[세로]", zh: "縱向" },
+      { ko: "배우", pron: "[배우]", zh: "演員" },
+      { ko: "기계", pron: "[기계]", zh: "機器" },
+      { ko: "시대", pron: "[시대]", zh: "時代" },
+      { ko: "생선", pron: "[생선]", zh: "鮮魚" },
+      { ko: "계산", pron: "[계산]", zh: "計算" },
+      { ko: "진리", pron: "[질리]", zh: "真理（流音化）" },
+      { ko: "연령", pron: "[열령]", zh: "年齡（流音化）" },
+      { ko: "실내", pron: "[실래]", zh: "室內（流音化）" },
+      { ko: "설날", pron: "[설랄]", zh: "春節（流音化）" },
+      { ko: "신라", pron: "[실라]", zh: "新羅（流音化）" },
+      { ko: "연락", pron: "[열락]", zh: "聯絡（流音化）" },
+    ]
+  },
+  {
+    id: "ch7a",
+    name: "第七章 激音 ㅍㅌㅊㅋ",
+    rec: "Rec031～033",
+    words: [
+      { ko: "주스", pron: "[주스]", zh: "果汁" },
+      { ko: "커피", pron: "[커피]", zh: "咖啡" },
+      { ko: "우유", pron: "[우유]", zh: "牛奶" },
+      { ko: "콜라", pron: "[콜라]", zh: "可樂" },
+      { ko: "아이스티", pron: "[아이스티]", zh: "冰茶" },
+      { ko: "녹차", pron: "[녹짜]", zh: "綠茶（硬音化）" },
+      { ko: "홍차", pron: "[홍차]", zh: "紅茶" },
+      { ko: "사이다", pron: "[사이다]", zh: "汽水" },
+      { ko: "팔", pron: "[팔]", zh: "手臂" },
+      { ko: "통", pron: "[통]", zh: "圓桶" },
+      { ko: "기차", pron: "[기차]", zh: "火車" },
+      { ko: "크림", pron: "[크림]", zh: "奶油" },
+      { ko: "포도", pron: "[포도]", zh: "葡萄" },
+      { ko: "처음", pron: "[처음]", zh: "第一次" },
+      { ko: "처리", pron: "[처리]", zh: "處理" },
+      { ko: "크기", pron: "[크기]", zh: "大小" },
+      { ko: "봉투", pron: "[봉투]", zh: "信封" },
+      { ko: "자동차", pron: "[자동차]", zh: "汽車" },
+      { ko: "김치", pron: "[김치]", zh: "泡菜" },
+      { ko: "스포츠", pron: "[스포츠]", zh: "運動" },
+      { ko: "경치", pron: "[경치]", zh: "景色" },
+      { ko: "선택", pron: "[선택]", zh: "選擇" },
+      { ko: "추석", pron: "[추석]", zh: "中秋節" },
+      { ko: "지하철", pron: "[지하철]", zh: "捷運" },
+      { ko: "출구", pron: "[출구]", zh: "出口" },
+      { ko: "부탁", pron: "[부탁]", zh: "拜託" },
+      { ko: "부터", pron: "[부터]", zh: "從…開始" },
+      { ko: "카메라", pron: "[카메라]", zh: "相機" },
+      { ko: "파도", pron: "[파도]", zh: "波浪" },
+      { ko: "우체국", pron: "[우체국]", zh: "郵局" },
+      { ko: "친절", pron: "[친절]", zh: "親切" },
+      { ko: "통조림", pron: "[통조림]", zh: "罐頭" },
+      { ko: "동기", pron: "[동기]", zh: "動機" },
+      { ko: "판사", pron: "[판사]", zh: "法官" },
+    ]
+  },
+  {
+    id: "ch7b",
+    name: "第七章 ㅎ規則＋小測驗",
+    rec: "Rec033～035",
+    words: [
+      { ko: "자동차", pron: "[자동차]", zh: "汽車" },
+      { ko: "지하철", pron: "[지하철]", zh: "捷運" },
+      { ko: "택시", pron: "[택씨]", zh: "計程車" },
+      { ko: "배추", pron: "[배추]", zh: "大白菜" },
+      { ko: "에어컨", pron: "[에어컨]", zh: "冷氣" },
+      { ko: "스키", pron: "[스키]", zh: "滑雪" },
+      { ko: "교통", pron: "[교통]", zh: "交通" },
+      { ko: "피부", pron: "[피부]", zh: "皮膚" },
+      { ko: "핸드폰", pron: "[핸드폰]", zh: "手機" },
+      { ko: "만큼", pron: "[만큼]", zh: "像…一樣程度" },
+      { ko: "칭찬", pron: "[칭찬]", zh: "稱讚" },
+      { ko: "녹차", pron: "[녹짜]", zh: "綠茶" },
+      { ko: "카메라", pron: "[카메라]", zh: "相機" },
+      { ko: "추억", pron: "[추억]", zh: "回憶" },
+      { ko: "청소", pron: "[청소]", zh: "打掃" },
+      { ko: "경찰", pron: "[경찰]", zh: "警察" },
+      { ko: "통역", pron: "[통역]", zh: "口譯" },
+      { ko: "칠판", pron: "[칠판]", zh: "黑板" },
+      { ko: "사촌", pron: "[사촌]", zh: "堂表兄弟姊妹" },
+      { ko: "평일", pron: "[평일]", zh: "平日" },
+      { ko: "저장", pron: "[저장]", zh: "儲存" },
+      { ko: "공", pron: "[공]", zh: "球" },
+      { ko: "불", pron: "[불]", zh: "火" },
+      { ko: "추석", pron: "[추석]", zh: "中秋節" },
+      { ko: "컴퓨터", pron: "[컴퓨터]", zh: "電腦" },
+      { ko: "보기", pron: "[보기]", zh: "範例／看" },
+      { ko: "편해요", pron: "[편해요]", zh: "舒適／方便" },
+      { ko: "조상", pron: "[조상]", zh: "祖先" },
+      { ko: "자판", pron: "[자판]", zh: "鍵盤" },
+      { ko: "급히", pron: "[그피]", zh: "急忙（ㅎ激音化）" },
+      { ko: "축하", pron: "[추카]", zh: "祝賀（ㅎ激音化）" },
+      { ko: "좋다", pron: "[조타]", zh: "好（ㅎ激音化）" },
+      { ko: "넣고", pron: "[너코]", zh: "放入（ㅎ激音化）" },
+    ]
+  },
+  {
+    id: "ch7c",
+    name: "第七章 國家＋首爾景點",
+    rec: "Rec035",
+    words: [
+      { ko: "한국", pron: "[한국]", zh: "韓國" },
+      { ko: "미국", pron: "[미국]", zh: "美國" },
+      { ko: "중국", pron: "[중국]", zh: "中國" },
+      { ko: "영국", pron: "[영국]", zh: "英國" },
+      { ko: "일본", pron: "[일본]", zh: "日本" },
+      { ko: "호주", pron: "[호주]", zh: "澳洲" },
+      { ko: "독일", pron: "[도길]", zh: "德國（連音）" },
+      { ko: "인도", pron: "[인도]", zh: "印度" },
+      { ko: "캐나다", pron: "[캐나다]", zh: "加拿大" },
+      { ko: "프랑스", pron: "[프랑스]", zh: "法國" },
+      { ko: "필리핀", pron: "[필리핀]", zh: "菲律賓" },
+      { ko: "베트남", pron: "[베트남]", zh: "越南" },
+      { ko: "명동", pron: "[명동]", zh: "明洞" },
+      { ko: "남산", pron: "[남산]", zh: "南山" },
+      { ko: "시청", pron: "[시청]", zh: "市政廳" },
+      { ko: "홍대", pron: "[홍대]", zh: "弘大" },
+      { ko: "남대문 시장", pron: "[남대문 시장]", zh: "南大門市場" },
+      { ko: "동대문 시장", pron: "[동대문 시장]", zh: "東大門市場" },
+      { ko: "경복궁", pron: "[경복꿍]", zh: "景福宮（硬音化）" },
+      { ko: "강남역", pron: "[강남역]", zh: "江南站" },
+      { ko: "서울역", pron: "[서울역]", zh: "首爾站" },
+      { ko: "종로", pron: "[종노]", zh: "鐘路（流音化）" },
+    ]
+  },
+  {
+    id: "ch8",
+    name: "第八章 複合母音＋旅行物品",
+    rec: "Rec036～037",
+    words: [
+      { ko: "돈", pron: "[돈]", zh: "錢" },
+      { ko: "지도", pron: "[지도]", zh: "地圖" },
+      { ko: "지갑", pron: "[지갑]", zh: "錢包" },
+      { ko: "열쇠", pron: "[열쐐]", zh: "鑰匙" },
+      { ko: "여권", pron: "[여권]", zh: "護照" },
+      { ko: "우산", pron: "[우산]", zh: "雨傘" },
+      { ko: "책", pron: "[책]", zh: "書" },
+      { ko: "사전", pron: "[사전]", zh: "字典" },
+      { ko: "핸드폰", pron: "[핸드폰]", zh: "手機" },
+      { ko: "외국인 등록증", pron: "[외구긴 등록쯩]", zh: "外國人登錄證" },
+      { ko: "있어요", pron: "[이써요]", zh: "有（連音）" },
+      { ko: "없어요", pron: "[업써요]", zh: "沒有（連音）" },
+      { ko: "외국인", pron: "[외구긴]", zh: "外國人" },
+    ]
+  },
+  {
+    id: "ch8b",
+    name: "第八章 星期＋蔬菜＋場所＋職業",
+    rec: "Rec171～175",
+    words: [
+      { ko: "월요일", pron: "[워료일]", zh: "星期一" },
+      { ko: "화요일", pron: "[화요일]", zh: "星期二" },
+      { ko: "수요일", pron: "[수요일]", zh: "星期三" },
+      { ko: "목요일", pron: "[모교일]", zh: "星期四" },
+      { ko: "금요일", pron: "[그묘일]", zh: "星期五" },
+      { ko: "토요일", pron: "[토요일]", zh: "星期六" },
+      { ko: "일요일", pron: "[이료일]", zh: "星期日" },
+      { ko: "호박", pron: "[호박]", zh: "南瓜" },
+      { ko: "양파", pron: "[양파]", zh: "洋蔥" },
+      { ko: "오이", pron: "[오이]", zh: "小黃瓜" },
+      { ko: "고추", pron: "[고추]", zh: "辣椒" },
+      { ko: "마늘", pron: "[마늘]", zh: "大蒜" },
+      { ko: "당근", pron: "[당근]", zh: "紅蘿蔔" },
+      { ko: "감자", pron: "[감자]", zh: "馬鈴薯" },
+      { ko: "고구마", pron: "[고구마]", zh: "地瓜" },
+      { ko: "은행", pron: "[은행]", zh: "銀行" },
+      { ko: "편의점", pron: "[펴니점]", zh: "便利商店" },
+      { ko: "주유소", pron: "[주유소]", zh: "加油站" },
+      { ko: "시장", pron: "[시장]", zh: "市場" },
+      { ko: "병원", pron: "[병원]", zh: "醫院" },
+      { ko: "공원", pron: "[공원]", zh: "公園" },
+      { ko: "극장", pron: "[극짱]", zh: "戲院" },
+      { ko: "학교", pron: "[학꾜]", zh: "學校" },
+      { ko: "교회", pron: "[교회]", zh: "教會" },
+      { ko: "카페", pron: "[카페]", zh: "咖啡廳" },
+      { ko: "화장실", pron: "[화장실]", zh: "廁所" },
+      { ko: "지하철역", pron: "[지하철력]", zh: "捷運站" },
+      { ko: "주차장", pron: "[주차장]", zh: "停車場" },
+      { ko: "식당", pron: "[식땅]", zh: "餐廳" },
+      { ko: "약국", pron: "[약꾹]", zh: "藥局" },
+      { ko: "공항", pron: "[공항]", zh: "機場" },
+      { ko: "가수", pron: "[가수]", zh: "歌手" },
+      { ko: "선생님", pron: "[선생님]", zh: "老師" },
+      { ko: "학생", pron: "[학쌩]", zh: "學生" },
+      { ko: "경찰", pron: "[경찰]", zh: "警察" },
+      { ko: "회사원", pron: "[회사원]", zh: "上班族" },
+      { ko: "간호사", pron: "[간호사]", zh: "護士" },
+      { ko: "기자", pron: "[기자]", zh: "記者" },
+      { ko: "화가", pron: "[화가]", zh: "畫家" },
+      { ko: "주부", pron: "[주부]", zh: "家庭主婦" },
+    ]
+  },
+  {
+    id: "ch9",
+    name: "第九章 雙子音＋家族稱謂",
+    rec: "Rec041～043",
+    words: [
+      { ko: "불", pron: "[불]", zh: "火（基本子音）" },
+      { ko: "풀", pron: "[풀]", zh: "草（送氣音）" },
+      { ko: "뿔", pron: "[뿔]", zh: "角（雙子音）" },
+      { ko: "달", pron: "[달]", zh: "月亮" },
+      { ko: "탈", pron: "[탈]", zh: "面具" },
+      { ko: "딸", pron: "[딸]", zh: "女兒" },
+      { ko: "자요", pron: "[자요]", zh: "睡覺" },
+      { ko: "차요", pron: "[차요]", zh: "踢（球）" },
+      { ko: "짜요", pron: "[짜요]", zh: "鹹的" },
+      { ko: "굴", pron: "[굴]", zh: "牡蠣" },
+      { ko: "쿨", pron: "[쿨]", zh: "打呼聲" },
+      { ko: "꿀", pron: "[꿀]", zh: "蜂蜜" },
+      { ko: "살", pron: "[살]", zh: "肉" },
+      { ko: "쌀", pron: "[쌀]", zh: "米" },
+      { ko: "아빠", pron: "[아빠]", zh: "爸爸" },
+      { ko: "엄마", pron: "[엄마]", zh: "媽媽" },
+      { ko: "오빠", pron: "[오빠]", zh: "哥哥（女生稱呼）" },
+      { ko: "언니", pron: "[언니]", zh: "姐姐（女生稱呼）" },
+      { ko: "아들", pron: "[아들]", zh: "兒子" },
+      { ko: "누구예요?", pron: "[누구예요]", zh: "是誰？" },
+      { ko: "엄마예요", pron: "[엄마예요]", zh: "是媽媽" },
+      { ko: "딸이에요", pron: "[따리에요]", zh: "是女兒" },
+    ]
+  },
+  {
+    id: "ch9b",
+    name: "第九章 後半 雙子音單字＋水果",
+    rec: "Rec044～046｜P.128–133",
+    words: [
+      { ko: "자꾸", pron: "[자꾸]", zh: "一直" },
+      { ko: "솜씨", pron: "[솜씨]", zh: "手藝" },
+      { ko: "빨래", pron: "[빨래]", zh: "洗衣、晾衣" },
+      { ko: "가짜", pron: "[가짜]", zh: "假的" },
+      { ko: "잠깐", pron: "[잠깐]", zh: "稍等一下" },
+      { ko: "비싸요", pron: "[비싸요]", zh: "貴" },
+      { ko: "깜짝", pron: "[깜짝]", zh: "嚇一跳" },
+      { ko: "아저씨", pron: "[아저씨]", zh: "叔叔" },
+      { ko: "말씀", pron: "[말씀]", zh: "說（敬語）" },
+      { ko: "기뻐요", pron: "[기뻐요]", zh: "高興" },
+      { ko: "꿈", pron: "[꿈]", zh: "夢" },
+      { ko: "꼬리", pron: "[꼬리]", zh: "尾巴" },
+      { ko: "뚜껑", pron: "[뚜껑]", zh: "蓋子" },
+      { ko: "쓰레기통", pron: "[쓰레기통]", zh: "垃圾桶" },
+      { ko: "찜질방", pron: "[찜질방]", zh: "蒸氣房" },
+      { ko: "빵", pron: "[빵]", zh: "麵包" },
+      { ko: "쌍둥이", pron: "[쌍둥이]", zh: "雙胞胎" },
+      { ko: "오른쪽", pron: "[오른쪽]", zh: "右邊" },
+      { ko: "어깨", pron: "[어깨]", zh: "肩膀" },
+      { ko: "토끼", pron: "[토끼]", zh: "兔子" },
+      { ko: "떡", pron: "[떡]", zh: "年糕" },
+      { ko: "공짜", pron: "[공짜]", zh: "免費" },
+      { ko: "땀", pron: "[땀]", zh: "汗" },
+      { ko: "죽", pron: "[죽]", zh: "粥" },
+      { ko: "씨름", pron: "[씨름]", zh: "韓式摔角" },
+      { ko: "참", pron: "[참]", zh: "真、確實" },
+      { ko: "또", pron: "[또]", zh: "又、再" },
+      { ko: "저요", pron: "[저요]", zh: "是我" },
+      { ko: "쓰기", pron: "[쓰기]", zh: "書寫" },
+      { ko: "진짜", pron: "[진짜]", zh: "真的" },
+      { ko: "살짝", pron: "[살짝]", zh: "稍微" },
+      { ko: "일찍", pron: "[일찍]", zh: "早" },
+      { ko: "함께", pron: "[함께]", zh: "一起" },
+      { ko: "벌써", pron: "[벌써]", zh: "已經" },
+      { ko: "나빠요", pron: "[나빠요]", zh: "不好、壞" },
+      { ko: "그때", pron: "[그때]", zh: "那時" },
+      { ko: "따로", pron: "[따로]", zh: "另外、分開" },
+      { ko: "싸움", pron: "[싸움]", zh: "爭吵" },
+      { ko: "똑바로", pron: "[똑빠로]", zh: "直接、端正" },
+      { ko: "짜증", pron: "[짜증]", zh: "煩躁" },
+      { ko: "꼭지", pron: "[꼭지]", zh: "蒂" },
+      { ko: "뿌리", pron: "[뿌리]", zh: "根" },
+      { ko: "꾸중", pron: "[꾸중]", zh: "責罵" },
+      { ko: "빵집", pron: "[빵집]", zh: "麵包店" },
+      { ko: "손뼉", pron: "[손뼉]", zh: "拍手" },
+      { ko: "예뻐요", pron: "[예뻐요]", zh: "漂亮" },
+      { ko: "팔꿈치", pron: "[팔꿈치]", zh: "手肘" },
+      { ko: "사과", pron: "[사과]", zh: "蘋果／道歉" },
+      { ko: "배", pron: "[배]", zh: "梨子" },
+      { ko: "딸기", pron: "[딸기]", zh: "草莓" },
+      { ko: "포도", pron: "[포도]", zh: "葡萄" },
+      { ko: "수박", pron: "[수박]", zh: "西瓜" },
+      { ko: "바나나", pron: "[바나나]", zh: "香蕉" },
+      { ko: "감", pron: "[감]", zh: "柿子" },
+      { ko: "굴", pron: "[굴]", zh: "牡蠣" },
+    ]
+  },
+  {
+    id: "ch10",
+    name: "第十章 終聲＋複合子音＋固有數詞",
+    rec: "Rec046～048｜P.135–139",
+    words: [
+      { ko: "앞", pron: "[압]", zh: "前面（ㅍ→p）" },
+      { ko: "끝", pron: "[끝]", zh: "結束（ㅌ→t）" },
+      { ko: "낮", pron: "[낟]", zh: "白天（ㅈ→t）" },
+      { ko: "밖", pron: "[박]", zh: "外面（ㄲ→k）" },
+      { ko: "솔", pron: "[솔]", zh: "松樹" },
+      { ko: "볶", pron: "[복]", zh: "炒（ㄲ→k）" },
+      { ko: "흙", pron: "[흑]", zh: "土壤（ㄺ→k）" },
+      { ko: "없", pron: "[업]", zh: "없다（ㅄ→p）" },
+      { ko: "꽃", pron: "[꼳]", zh: "花（ㅊ→t）" },
+      { ko: "역", pron: "[역]", zh: "站" },
+      { ko: "닭", pron: "[닥]", zh: "雞（ㄺ→k）" },
+      { ko: "밀", pron: "[밀]", zh: "麥" },
+      { ko: "먹", pron: "[먹]", zh: "吃" },
+      { ko: "꼭", pron: "[꼭]", zh: "一定" },
+      { ko: "솜", pron: "[솜]", zh: "棉花" },
+      { ko: "났", pron: "[낟]", zh: "났다（ㅆ→t）" },
+      { ko: "넋", pron: "[넉]", zh: "靈魂（ㄳ）" },
+      { ko: "앉다", pron: "[안따]", zh: "坐（ㄵ）" },
+      { ko: "여덟", pron: "[여덜]", zh: "八（ㄼ）" },
+      { ko: "핥다", pron: "[할따]", zh: "舔（ㄽ）" },
+      { ko: "옳지", pron: "[올치]", zh: "對吧（ㄾ）" },
+      { ko: "없다", pron: "[업따]", zh: "沒有（ㅄ）" },
+      { ko: "삶", pron: "[삼]", zh: "人生（ㄻ）" },
+      { ko: "까닭", pron: "[까닥]", zh: "原因（ㄺ）" },
+      { ko: "밟다", pron: "[밥따]", zh: "踩（ㄼ）" },
+      { ko: "않다", pron: "[안타]", zh: "不（ㄶ）" },
+      { ko: "하나", pron: "[하나]", zh: "一（한 개）" },
+      { ko: "둘", pron: "[둘]", zh: "二（두 개）" },
+      { ko: "셋", pron: "[셋]", zh: "三（세 개）" },
+      { ko: "넷", pron: "[넷]", zh: "四（네 개）" },
+      { ko: "다섯", pron: "[다섯]", zh: "五" },
+      { ko: "여섯", pron: "[여섯]", zh: "六" },
+      { ko: "일곱", pron: "[일곱]", zh: "七" },
+      { ko: "여덟", pron: "[여덜]", zh: "八" },
+      { ko: "아홉", pron: "[아홉]", zh: "九" },
+      { ko: "열", pron: "[열]", zh: "十" },
+    ]
+  },
+  {
+    id: "fan",
+    name: "💌 追星筆記｜이특 Leeteuk",
+    rec: "偶像發文",
+    words: [
+      { ko: "쿵이 오늘 병원 다녀왔어요", pron: "[쿵이 오늘 병워 다녀와써요]", zh: "쿵이今天去了醫院" },
+      { ko: "리따 소식 알려드릴게요", pron: "[리따 소식 알려드릴께요]", zh: "之後會告訴大家消息的" },
+      { ko: "우리들의 특집 파티", pron: "[우리드레 특찝 파티]", zh: "我們的特輯派對" },
+      { ko: "헤어져서 아쉬워요", pron: "[헤어져서 아쉬워요]", zh: "因為要分開了好可惜" },
+    ]
+  },
+];
+
+// ── Globals ───────────────────────────────────────────────────────────
+let currentRate = 0.8;
+let voices = [];
+let koreanVoice = null;
+let activeFilter = 'all';
+
+// ── Speech ────────────────────────────────────────────────────────────
+function loadVoices() {
+  voices = window.speechSynthesis.getVoices();
+  koreanVoice = voices.find(v => v.lang === 'ko-KR') ||
+                voices.find(v => v.lang.startsWith('ko'));
+  if (!koreanVoice && voices.length > 0) {
+    document.getElementById('noVoice').style.display = 'block';
+  }
+}
+window.speechSynthesis.onvoiceschanged = loadVoices;
+loadVoices();
+
+function speak(text, cardEl) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang = 'ko-KR';
+  utt.rate = currentRate;
+  if (koreanVoice) utt.voice = koreanVoice;
+  if (cardEl) {
+    cardEl.classList.add('playing');
+    utt.onend = () => cardEl.classList.remove('playing');
+    utt.onerror = () => cardEl.classList.remove('playing');
+  }
+  window.speechSynthesis.speak(utt);
+  showToast('🔊 ' + text);
+}
+
+function speakFree() {
+  const text = document.getElementById('freeInput').value.trim();
+  if (!text) return;
+  speak(text, null);
+}
+
+document.getElementById('freeInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') speakFree();
+});
+
+document.getElementById('speedSlider').addEventListener('input', function() {
+  currentRate = parseFloat(this.value);
+  document.getElementById('speedVal').textContent = currentRate.toFixed(1);
+});
+
+// ── Toast ─────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+// ── Render ────────────────────────────────────────────────────────────
+function renderFilters() {
+  const fs = document.getElementById('filterSection');
+  const allBtn = document.createElement('button');
+  allBtn.className = 'filter-btn active';
+  allBtn.textContent = '全部';
+  allBtn.dataset.id = 'all';
+  allBtn.onclick = () => setFilter('all');
+  fs.appendChild(allBtn);
+
+  chapters.forEach(ch => {
+    const btn = document.createElement('button');
+    btn.className = 'filter-btn';
+    btn.textContent = ch.name.replace('第', 'Ch').replace('章', '');
+    btn.dataset.id = ch.id;
+    btn.onclick = () => setFilter(ch.id);
+    fs.appendChild(btn);
+  });
+}
+
+function setFilter(id) {
+  activeFilter = id;
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.id === id);
+  });
+  document.querySelectorAll('.chapter-block').forEach(b => {
+    b.classList.toggle('visible', id === 'all' || b.dataset.id === id);
+  });
+}
+
+function renderChapters() {
+  const container = document.getElementById('chaptersContainer');
+  chapters.forEach(ch => {
+    const block = document.createElement('div');
+    block.className = 'chapter-block visible';
+    block.dataset.id = ch.id;
+
+    block.innerHTML = `
+      <div class="chapter-header">
+        <span class="chapter-num">${ch.rec}</span>
+        <span class="chapter-name">${ch.name}</span>
+        <span class="chapter-count">${ch.words.length} 個詞</span>
+      </div>
+      <div class="word-grid" id="grid-${ch.id}"></div>
+    `;
+    container.appendChild(block);
+
+    const grid = block.querySelector('.word-grid');
+    ch.words.forEach(w => {
+      const card = document.createElement('div');
+      card.className = 'word-card';
+      card.innerHTML = `
+        <span class="word-icon">🔊</span>
+        <div class="word-ko">${w.ko}</div>
+        <div class="word-pron">${w.pron}</div>
+        <div class="word-zh">${w.zh}</div>
+      `;
+      card.onclick = () => speak(w.ko, card);
+      grid.appendChild(card);
+    });
+  });
+}
+
+renderFilters();
+renderChapters();
+</script>
+</body>
+</html>

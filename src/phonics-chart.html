@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>韓文發音總表</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&family=Noto+Sans+KR:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --ink:#1a1a2a;
+  --paper:#f8f6f0;
+  --paper2:#f0ede4;
+  --rule:#d8d3c8;
+  --ko-blue:#2563c0;
+  --ko-red:#c0253c;
+  --ko-green:#1a7a4a;
+  --ko-orange:#b85a00;
+  --accent:#2563c0;
+  --playing-bg:#dbeafe;
+  --tab-active:#2563c0;
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Noto Sans KR',sans-serif;
+  font-size:14px;
+  min-height:100vh;
+}
+
+/* ── Header ── */
+.site-header{
+  background:var(--ink);
+  color:#fff;
+  padding:20px 24px 16px;
+  display:flex;
+  align-items:baseline;
+  gap:12px;
+  border-bottom:3px solid var(--ko-blue);
+}
+.site-title{
+  font-family:'Noto Serif KR',serif;
+  font-size:20px;
+  font-weight:700;
+  letter-spacing:1px;
+}
+.site-sub{
+  font-size:11px;
+  color:rgba(255,255,255,0.5);
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
+
+/* ── Tabs ── */
+.tabs{
+  display:flex;
+  border-bottom:2px solid var(--rule);
+  background:var(--paper2);
+  padding:0 20px;
+  gap:0;
+  overflow-x:auto;
+}
+.tab{
+  padding:12px 20px;
+  font-size:13px;
+  font-weight:500;
+  color:rgba(26,26,42,0.5);
+  cursor:pointer;
+  border-bottom:2px solid transparent;
+  margin-bottom:-2px;
+  white-space:nowrap;
+  transition:all .15s;
+  user-select:none;
+}
+.tab:hover{color:var(--ink);}
+.tab.active{
+  color:var(--tab-active);
+  border-bottom-color:var(--tab-active);
+  font-weight:700;
+}
+
+/* ── Panels ── */
+.panel{display:none;padding:20px;}
+.panel.active{display:block;}
+
+/* ── Section header ── */
+.section-head{
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+  margin-bottom:14px;
+  padding-bottom:8px;
+  border-bottom:1px solid var(--rule);
+}
+.section-title{
+  font-size:15px;
+  font-weight:700;
+  color:var(--ink);
+}
+.section-note{
+  font-size:11px;
+  color:rgba(26,26,42,0.45);
+}
+
+/* ── Phonics grid ── */
+.phonics-grid{
+  display:grid;
+  gap:6px;
+}
+
+/* ── Cell ── */
+.cell{
+  background:#fff;
+  border:1px solid var(--rule);
+  border-radius:8px;
+  padding:10px 8px 8px;
+  cursor:pointer;
+  transition:all .15s;
+  text-align:center;
+  position:relative;
+  user-select:none;
+}
+.cell:hover{
+  border-color:var(--ko-blue);
+  background:#f0f6ff;
+  transform:translateY(-1px);
+  box-shadow:0 2px 8px rgba(37,99,192,.12);
+}
+.cell.playing{
+  background:var(--playing-bg);
+  border-color:var(--ko-blue);
+}
+.cell.playing::after{
+  content:'';
+  position:absolute;
+  bottom:0;left:0;right:0;
+  height:2px;
+  background:var(--ko-blue);
+  border-radius:0 0 8px 8px;
+  animation:bar 1.2s linear;
+}
+@keyframes bar{from{width:0}to{width:100%}}
+
+.cell-ko{
+  font-family:'Noto Serif KR',serif;
+  font-size:26px;
+  font-weight:700;
+  line-height:1.1;
+  color:var(--ink);
+  display:block;
+}
+.cell-rom{
+  font-family:'DM Mono',monospace;
+  font-size:10px;
+  color:var(--ko-blue);
+  margin-top:3px;
+  display:block;
+}
+.cell-zh{
+  font-size:10px;
+  color:rgba(26,26,42,0.5);
+  margin-top:2px;
+  display:block;
+}
+.cell-en{
+  font-size:9px;
+  color:rgba(26,26,42,0.35);
+  margin-top:1px;
+  display:block;
+  font-style:italic;
+}
+.cell.header-cell{
+  background:var(--ink);
+  border-color:var(--ink);
+  cursor:default;
+}
+.cell.header-cell:hover{
+  transform:none;box-shadow:none;
+  background:var(--ink);border-color:var(--ink);
+}
+.cell.header-cell .cell-ko{color:#fff;font-size:12px;font-family:'Noto Sans KR',sans-serif;font-weight:500;}
+.cell.empty{background:transparent;border-color:transparent;cursor:default;}
+.cell.empty:hover{transform:none;box-shadow:none;background:transparent;border-color:transparent;}
+
+/* ── Vowel layout ── */
+.vowel-section{margin-bottom:28px;}
+.vowel-grid{
+  grid-template-columns:repeat(4,1fr);
+}
+
+/* ── Compound vowel layout ── */
+.compound-grid{
+  grid-template-columns:repeat(4,1fr);
+}
+
+/* ── Consonant table ── */
+.consonant-wrap{overflow-x:auto;}
+.consonant-table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:560px;
+}
+.consonant-table th,.consonant-table td{
+  border:1px solid var(--rule);
+  padding:0;
+  vertical-align:top;
+}
+.consonant-table th{
+  background:var(--paper2);
+  font-size:11px;
+  font-weight:600;
+  color:rgba(26,26,42,0.55);
+  letter-spacing:.5px;
+  text-align:center;
+  padding:8px 6px;
+}
+.consonant-table th.pos{
+  background:var(--ink);
+  color:#fff;
+  font-size:10px;
+  letter-spacing:.5px;
+  writing-mode:unset;
+  min-width:60px;
+}
+.consonant-table td{
+  background:#fff;
+  min-width:80px;
+}
+.consonant-table td.empty-td{
+  background:var(--paper2);
+}
+
+/* cell inside table */
+.tcell{
+  padding:8px 6px;
+  text-align:center;
+  cursor:pointer;
+  transition:all .15s;
+  user-select:none;
+  height:100%;
+}
+.tcell:hover{background:#f0f6ff;}
+.tcell.playing{background:var(--playing-bg);}
+.tcell-ko{
+  font-family:'Noto Serif KR',serif;
+  font-size:22px;
+  font-weight:700;
+  color:var(--ink);
+  display:block;
+}
+.tcell-rom{
+  font-family:'DM Mono',monospace;
+  font-size:9px;
+  color:var(--ko-blue);
+  margin-top:2px;
+  display:block;
+}
+.tcell-zh{
+  font-size:9px;
+  color:rgba(26,26,42,0.5);
+  margin-top:1px;
+  display:block;
+}
+.tcell-en{
+  font-size:8px;
+  color:rgba(26,26,42,.35);
+  font-style:italic;
+  margin-top:1px;
+  display:block;
+}
+
+/* ── Rules callout ── */
+.callout{
+  background:#fff;
+  border:1px solid var(--rule);
+  border-left:3px solid var(--ko-blue);
+  border-radius:0 8px 8px 0;
+  padding:12px 14px;
+  margin-bottom:16px;
+  font-size:12px;
+  line-height:1.7;
+  color:rgba(26,26,42,.7);
+}
+.callout strong{color:var(--ink);}
+.callout code{
+  font-family:'DM Mono',monospace;
+  font-size:11px;
+  background:var(--paper2);
+  padding:1px 5px;
+  border-radius:3px;
+}
+
+/* ── Comparison quick table ── */
+.cmp-table{width:100%;border-collapse:collapse;margin-bottom:16px;}
+.cmp-table th,.cmp-table td{
+  border:1px solid var(--rule);
+  padding:8px 10px;
+  text-align:center;
+  font-size:13px;
+}
+.cmp-table th{background:var(--paper2);font-weight:600;font-size:11px;}
+.cmp-ko{font-family:'Noto Serif KR',serif;font-size:20px;font-weight:700;cursor:pointer;display:inline-block;padding:2px 6px;border-radius:4px;transition:background .15s;}
+.cmp-ko:hover{background:var(--playing-bg);}
+.cmp-ko.playing{background:var(--playing-bg);}
+
+/* ── Free input ── */
+.free-box{
+  background:#fff;
+  border:1px solid var(--rule);
+  border-radius:10px;
+  padding:16px;
+  margin-bottom:20px;
+}
+.free-label{font-size:11px;color:rgba(26,26,42,.45);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.free-row{display:flex;gap:8px;}
+.free-input{
+  flex:1;
+  background:var(--paper2);
+  border:1px solid var(--rule);
+  border-radius:8px;
+  padding:10px 14px;
+  font-size:18px;
+  font-family:'Noto Sans KR',sans-serif;
+  color:var(--ink);
+  outline:none;
+  transition:border-color .15s;
+}
+.free-input:focus{border-color:var(--ko-blue);}
+.free-input::placeholder{color:rgba(26,26,42,.3);font-size:13px;}
+.free-btn{
+  background:var(--ink);
+  border:none;border-radius:8px;
+  padding:10px 16px;font-size:18px;
+  cursor:pointer;color:#fff;
+  transition:opacity .15s;
+}
+.free-btn:hover{opacity:.8;}
+.speed-row{display:flex;align-items:center;gap:8px;margin-top:10px;}
+.speed-label{font-size:11px;color:rgba(26,26,42,.45);}
+input[type=range]{width:100px;accent-color:var(--ko-blue);}
+.speed-val{font-size:11px;color:var(--ko-blue);font-family:'DM Mono',monospace;}
+
+/* ── Toast ── */
+.toast{
+  position:fixed;bottom:20px;left:50%;
+  transform:translateX(-50%) translateY(12px);
+  background:var(--ink);color:#fff;
+  font-size:12px;border-radius:8px;
+  padding:8px 16px;opacity:0;
+  transition:all .25s;pointer-events:none;
+  white-space:nowrap;z-index:999;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── Divider ── */
+.divider{border:none;border-top:1px solid var(--rule);margin:20px 0;}
+
+/* responsive */
+@media(max-width:500px){
+  .vowel-grid{grid-template-columns:repeat(2,1fr);}
+  .compound-grid{grid-template-columns:repeat(2,1fr);}
+  .cell-ko{font-size:22px;}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <span class="site-title">🇰🇷 韓文發音總表</span>
+  <span class="site-sub">點擊發音 · 母音 ＋ 子音</span>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('vowels',this)">母音 21</div>
+  <div class="tab" onclick="switchTab('consonants',this)">子音 19</div>
+  <div class="tab" onclick="switchTab('rules',this)">發音規則</div>
+  <div class="tab" onclick="switchTab('free',this)">自由練習</div>
+</div>
+
+<!-- ═══════ VOWELS ═══════ -->
+<div class="panel active" id="tab-vowels">
+
+  <!-- basic -->
+  <div class="vowel-section">
+    <div class="section-head">
+      <span class="section-title">基本母音</span>
+      <span class="section-note">7 個基本 ＋ 7 個和ㅣ[y]組成</span>
+    </div>
+    <div class="phonics-grid vowel-grid" id="basic-vowels"></div>
+  </div>
+
+  <!-- compound -->
+  <div class="vowel-section">
+    <div class="section-head">
+      <span class="section-title">複合母音</span>
+      <span class="section-note">和ㅗ / ㅜ 組成的 6 個 ＋ ㅢ</span>
+    </div>
+    <div class="phonics-grid compound-grid" id="compound-vowels"></div>
+  </div>
+
+  <div class="callout">
+    <strong>⚠️ ㅒ、ㅖ、ㅚ</strong> 發音非常接近，現代韓語幾乎合流，不用強迫自己分清楚。<br>
+    <strong>⚠️ ㅢ 三種規則：</strong>字首→<code>[의]</code>、非字首→<code>[의]</code>or<code>[이]</code>、子音在前→<code>[이]</code>（例：희망→[히망]）
+  </div>
+</div>
+
+<!-- ═══════ CONSONANTS ═══════ -->
+<div class="panel" id="tab-consonants">
+  <div class="section-head">
+    <span class="section-title">19 個子音</span>
+    <span class="section-note">依發音部位 × 發音方式</span>
+  </div>
+  <div class="consonant-wrap">
+    <table class="consonant-table" id="consonant-table"></table>
+  </div>
+
+  <hr class="divider">
+
+  <div class="section-head">
+    <span class="section-title">軟音 vs 送氣音 vs 硬音 快速對比</span>
+  </div>
+  <table class="cmp-table" id="cmp-table"></table>
+
+  <div class="callout">
+    <strong>💡 硬音口訣：</strong>同字母加「雙胞胎」→ ㄱ→ㄲ、ㄷ→ㄸ、ㅂ→ㅃ、ㅅ→ㅆ、ㅈ→ㅉ<br>
+    <strong>💡 送氣音測試：</strong>拿紙放嘴前，唸出來紙飄起來 = 送氣音正確！<br>
+    <strong>💡 ㄹ：</strong>母音之間→[r]（彈舌），字尾或子音前→[l]
+  </div>
+</div>
+
+<!-- ═══════ RULES ═══════ -->
+<div class="panel" id="tab-rules">
+  <div class="section-head"><span class="section-title">ㅢ 特殊發音規則</span></div>
+  <table class="cmp-table">
+    <thead><tr><th>位置</th><th>唸法</th><th>例子（點擊發音）</th></tr></thead>
+    <tbody>
+      <tr><td>字彙第一個音節</td><td><code>[의]</code></td><td><span class="cmp-ko" onclick="speakWord('의자',this)">의자</span> 椅子</td></tr>
+      <tr><td>非字首音節</td><td><code>[의]</code> or <code>[이]</code></td><td><span class="cmp-ko" onclick="speakWord('주의',this)">주의</span> 注意</td></tr>
+      <tr><td>子音在 ㅢ 前面</td><td>永遠 <code>[이]</code></td><td><span class="cmp-ko" onclick="speakWord('희망',this)">희망</span> 希望 / <span class="cmp-ko" onclick="speakWord('무늬',this)">무늬</span> 花紋</td></tr>
+    </tbody>
+  </table>
+
+  <div class="section-head"><span class="section-title">連音化（연음）</span></div>
+  <div class="callout">終聲子音 + 下一個音節以ㅇ開頭時，子音移到下一個音節唸。<br>
+  例：<span class="cmp-ko" onclick="speakWord('있어요',this)">있어요</span> → [이써요]　<span class="cmp-ko" onclick="speakWord('없어요',this)">없어요</span> → [업써요]　<span class="cmp-ko" onclick="speakWord('먹어요',this)">먹어요</span> → [머거요]</div>
+
+  <div class="section-head"><span class="section-title">硬音化（경음화）</span></div>
+  <div class="callout">終聲 ㄱ/ㄷ/ㅂ 後接 ㄱ/ㄷ/ㅂ/ㅅ/ㅈ 時，後面子音變硬音。<br>
+  例：<span class="cmp-ko" onclick="speakWord('학교',this)">학교</span> → [학꾜]　<span class="cmp-ko" onclick="speakWord('국밥',this)">국밥</span> → [국빱]　<span class="cmp-ko" onclick="speakWord('녹차',this)">녹차</span> → [녹짜]</div>
+
+  <div class="section-head"><span class="section-title">鼻音化（비음화）</span></div>
+  <div class="callout">終聲 ㄱ/ㄷ/ㅂ 後接 ㄴ/ㅁ 時，前面子音變鼻音 ㅇ/ㄴ/ㅁ。<br>
+  例：<span class="cmp-ko" onclick="speakWord('국민',this)">국민</span> → [궁민]　<span class="cmp-ko" onclick="speakWord('한국말',this)">한국말</span> → [한궁말]</div>
+
+  <div class="section-head"><span class="section-title">流音化（유음화）</span></div>
+  <div class="callout">ㄴ＋ㄹ 或 ㄹ＋ㄴ 相遇時，兩個都唸成 ㄹ。<br>
+  例：<span class="cmp-ko" onclick="speakWord('신라',this)">신라</span> → [실라]　<span class="cmp-ko" onclick="speakWord('연락',this)">연락</span> → [열락]　<span class="cmp-ko" onclick="speakWord('설날',this)">설날</span> → [설랄]</div>
+
+  <div class="section-head"><span class="section-title">ㅎ 激音化</span></div>
+  <div class="callout">終聲 ㄱ/ㄷ/ㅂ/ㅈ + ㅎ，或 ㅎ + ㄱ/ㄷ/ㅈ 時，合併成送氣音。<br>
+  例：<span class="cmp-ko" onclick="speakWord('축하',this)">축하</span> → [추카]　<span class="cmp-ko" onclick="speakWord('좋다',this)">좋다</span> → [조타]　<span class="cmp-ko" onclick="speakWord('넣고',this)">넣고</span> → [너코]</div>
+</div>
+
+<!-- ═══════ FREE ═══════ -->
+<div class="panel" id="tab-free">
+  <div class="free-box">
+    <div class="free-label">輸入任意韓文</div>
+    <div class="free-row">
+      <input class="free-input" id="freeInput" placeholder="例：안녕하세요" />
+      <button class="free-btn" onclick="speakFree()">🔊</button>
+    </div>
+    <div class="speed-row">
+      <span class="speed-label">語速</span>
+      <input type="range" id="speedSlider" min="0.5" max="1.5" step="0.1" value="0.8">
+      <span class="speed-val" id="speedVal">0.8</span>
+    </div>
+  </div>
+  <div class="callout" id="voiceInfo">正在偵測韓文語音包…</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Data ──────────────────────────────────────────────────────────────
+
+const basicVowels = [
+  // row 1: base
+  {ko:'ㅏ',rom:'a',zh:'ㄚ',en:'father'},
+  {ko:'ㅓ',rom:'eo',zh:'ㄛ',en:'about'},
+  {ko:'ㅗ',rom:'o',zh:'ㄛ',en:'nobody'},
+  {ko:'ㅜ',rom:'u',zh:'ㄨ',en:'who'},
+  {ko:'ㅡ',rom:'eu',zh:'ㄝ',en:'taken'},
+  {ko:'ㅣ',rom:'i',zh:'一',en:'bee'},
+  {ko:'ㅐ',rom:'ae',zh:'ㄝ',en:'pan'},
+  {ko:'ㅔ',rom:'e',zh:'ㄝ',en:'pen'},
+  // row 2: with y
+  {ko:'ㅑ',rom:'ya',zh:'一ㄚ',en:'yard'},
+  {ko:'ㅕ',rom:'yeo',zh:'一ㄛ',en:'young'},
+  {ko:'ㅛ',rom:'yo',zh:'一ㄛ',en:'yoga'},
+  {ko:'ㅠ',rom:'yu',zh:'一ㄨ',en:'you'},
+  {ko:'',rom:'',zh:'',en:'',empty:true},
+  {ko:'',rom:'',zh:'',en:'',empty:true},
+  {ko:'ㅒ',rom:'yae',zh:'一ㄝ',en:'yeah'},
+  {ko:'ㅖ',rom:'ye',zh:'一ㄝ',en:'yes'},
+];
+
+const compoundVowels = [
+  {ko:'ㅘ',rom:'wa',zh:'ㄨㄚ',en:'wine（ㅗ+ㅏ）'},
+  {ko:'ㅙ',rom:'wae',zh:'ㄨㄟ',en:'wag（ㅗ+ㅐ）'},
+  {ko:'ㅚ',rom:'oe',zh:'ㄨㄟ',en:'weight（ㅗ+ㅣ）'},
+  {ko:'',rom:'',zh:'',en:'',empty:true},
+  {ko:'ㅝ',rom:'weo',zh:'ㄨㄛ',en:'worry（ㅜ+ㅓ）'},
+  {ko:'ㅞ',rom:'we',zh:'ㄨㄟ',en:'wedding（ㅜ+ㅔ）'},
+  {ko:'ㅟ',rom:'wi',zh:'ㄨㄟ',en:'we（ㅜ+ㅣ）'},
+  {ko:'ㅢ',rom:'ui',zh:'ㄝ一',en:'gooey（ㅡ+ㅣ）'},
+];
+
+// Consonant table data
+// rows: 部位, cols: 鼻音/軟音/送氣音/硬音/流音
+const consonantRows = [
+  {
+    pos:'運用嘴脣',
+    cells:[
+      {ko:'ㅁ',rom:'[m]',zh:'鼻音',en:'money'},
+      {ko:'ㅂ',rom:'[p/b]',zh:'軟音',en:'pop/table'},
+      {ko:'ㅍ',rom:'[p]',zh:'送氣',en:'peace'},
+      {ko:'ㅃ',rom:'[pp]',zh:'硬音',en:'Bad!'},
+      null,
+    ]
+  },
+  {
+    pos:'舌頭抵齒齦',
+    cells:[
+      {ko:'ㄴ',rom:'[n]',zh:'鼻音',en:'no'},
+      {ko:'ㄷ',rom:'[t/d]',zh:'軟音',en:'battle/student'},
+      {ko:'ㅌ',rom:'[t]',zh:'送氣',en:'teacher'},
+      {ko:'ㄸ',rom:'[tt]',zh:'硬音',en:'Duh!'},
+      {ko:'ㄹ',rom:'[r/l]',zh:'流音',en:'X-ray/ball'},
+    ]
+  },
+  {
+    pos:'空氣通過牙齒',
+    cells:[
+      null,
+      {ko:'ㅅ',rom:'[s/sh]',zh:'軟音',en:'ski/she(ㅣ前)'},
+      null,
+      {ko:'ㅆ',rom:'[ss]',zh:'硬音',en:'sang'},
+      null,
+    ]
+  },
+  {
+    pos:'摩擦音(ㅈ/ㅊ)',
+    cells:[
+      null,
+      {ko:'ㅈ',rom:'[ch/j]',zh:'軟音',en:'church/juice'},
+      {ko:'ㅊ',rom:'[ch]',zh:'送氣',en:'chicken'},
+      {ko:'ㅉ',rom:'[jj]',zh:'硬音',en:'gotcha!'},
+      null,
+    ]
+  },
+  {
+    pos:'軟口蓋音',
+    cells:[
+      {ko:'ㅇ',rom:'[ng]',zh:'鼻音',en:'ring（終聲）'},
+      {ko:'ㄱ',rom:'[k/g]',zh:'軟音',en:'pick/baggage'},
+      {ko:'ㅋ',rom:'[k]',zh:'送氣',en:'kitchen'},
+      {ko:'ㄲ',rom:'[kk]',zh:'硬音',en:'gotcha!'},
+      null,
+    ]
+  },
+  {
+    pos:'喉音',
+    cells:[
+      null,
+      {ko:'ㅎ',rom:'[h]',zh:'喉音',en:'him'},
+      null,null,null,
+    ]
+  },
+];
+
+const colHeaders = ['鼻音','軟音（不送氣）','送氣音（有爆破）','硬音（不送氣強）','流音'];
+
+const cmpRows = [
+  {pos:'嘴脣',soft:'ㅂ',asp:'ㅍ',hard:'ㅃ',nasal:'ㅁ',liquid:''},
+  {pos:'齒齦',soft:'ㄷ',asp:'ㅌ',hard:'ㄸ',nasal:'ㄴ',liquid:'ㄹ'},
+  {pos:'牙齒',soft:'ㅅ',asp:'',hard:'ㅆ',nasal:'',liquid:''},
+  {pos:'摩擦',soft:'ㅈ',asp:'ㅊ',hard:'ㅉ',nasal:'',liquid:''},
+  {pos:'口蓋',soft:'ㄱ',asp:'ㅋ',hard:'ㄲ',nasal:'ㅇ(終)',liquid:''},
+  {pos:'喉音',soft:'ㅎ',asp:'',hard:'',nasal:'',liquid:''},
+];
+
+// ── Speech ─────────────────────────────────────────────────────────────
+let voices=[], krVoice=null, rate=0.8;
+
+function loadVoices(){
+  voices=window.speechSynthesis.getVoices();
+  krVoice=voices.find(v=>v.lang==='ko-KR')||voices.find(v=>v.lang.startsWith('ko'));
+  const info=document.getElementById('voiceInfo');
+  if(info){
+    if(krVoice) info.textContent='✅ 已偵測到韓文語音包（'+krVoice.name+'），點擊任意字母即可發音。';
+    else info.textContent='⚠️ 未偵測到韓文語音包。請確認裝置已安裝韓文 TTS，或嘗試重新整理。';
+  }
+}
+window.speechSynthesis.onvoiceschanged=loadVoices;
+loadVoices();
+
+function speak(text, el){
+  if(!window.speechSynthesis)return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='ko-KR'; u.rate=rate;
+  if(krVoice) u.voice=krVoice;
+  if(el){
+    el.classList.add('playing');
+    u.onend=()=>el.classList.remove('playing');
+    u.onerror=()=>el.classList.remove('playing');
+  }
+  window.speechSynthesis.speak(u);
+  showToast('🔊 '+text);
+}
+function speakWord(text,el){speak(text,el);}
+function speakFree(){
+  const t=document.getElementById('freeInput').value.trim();
+  if(t) speak(t,null);
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('freeInput').addEventListener('keydown',e=>{if(e.key==='Enter')speakFree();});
+  document.getElementById('speedSlider').addEventListener('input',function(){
+    rate=parseFloat(this.value);
+    document.getElementById('speedVal').textContent=rate.toFixed(1);
+  });
+});
+
+// ── Toast ──────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),1600);
+}
+
+// ── Tabs ───────────────────────────────────────────────────────────────
+function switchTab(id,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── Render vowels ──────────────────────────────────────────────────────
+function makeCell(d){
+  if(d.empty) return '<div class="cell empty"></div>';
+  return `<div class="cell" onclick="speak('${d.ko}',this)">
+    <span class="cell-ko">${d.ko}</span>
+    <span class="cell-rom">${d.rom}</span>
+    <span class="cell-zh">${d.zh}</span>
+    <span class="cell-en">${d.en}</span>
+  </div>`;
+}
+
+document.getElementById('basic-vowels').innerHTML=basicVowels.map(makeCell).join('');
+document.getElementById('compound-vowels').innerHTML=compoundVowels.map(makeCell).join('');
+
+// ── Render consonant table ─────────────────────────────────────────────
+function renderConsonants(){
+  const tbl=document.getElementById('consonant-table');
+  // header
+  let html='<thead><tr><th class="pos">發音部位</th>';
+  colHeaders.forEach(h=>html+=`<th>${h}</th>`);
+  html+='</tr></thead><tbody>';
+  consonantRows.forEach(row=>{
+    html+=`<tr><td class="empty-td" style="background:var(--paper2);padding:8px 6px;font-size:10px;font-weight:600;color:rgba(26,26,42,.5);vertical-align:middle;text-align:center;min-width:60px;">${row.pos}</td>`;
+    row.cells.forEach(c=>{
+      if(!c){html+='<td class="empty-td"></td>';return;}
+      html+=`<td><div class="tcell" onclick="speak('${c.ko}',this)">
+        <span class="tcell-ko">${c.ko}</span>
+        <span class="tcell-rom">${c.rom}</span>
+        <span class="tcell-zh">${c.zh}</span>
+        <span class="tcell-en">${c.en}</span>
+      </div></td>`;
+    });
+    html+='</tr>';
+  });
+  html+='</tbody>';
+  tbl.innerHTML=html;
+}
+renderConsonants();
+
+// ── Render comparison table ────────────────────────────────────────────
+function renderCmp(){
+  const tbl=document.getElementById('cmp-table');
+  let html='<thead><tr><th>部位</th><th>軟音</th><th>送氣音</th><th>硬音</th><th>鼻音／其他</th></tr></thead><tbody>';
+  cmpRows.forEach(r=>{
+    const cell=k=>k?`<span class="cmp-ko" onclick="speak('${k}',this)">${k}</span>`:'—';
+    html+=`<tr><td>${r.pos}</td><td>${cell(r.soft)}</td><td>${cell(r.asp)}</td><td>${cell(r.hard)}</td><td>${cell(r.nasal)}${r.liquid?' / '+cell(r.liquid):''}</td></tr>`;
+  });
+  html+='</tbody>';
+  tbl.innerHTML=html;
+}
+renderCmp();
+</script>
+</body>
+</html>
